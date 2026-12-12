@@ -4,14 +4,14 @@ iOS app that searches GitHub repositories via the [Search repositories API](http
 
 ## Build
 
-- Xcode project: `SwiftUISampleApp/SwiftUISampleApp.xcodeproj`. Its shared scheme `SwiftUISampleApp` builds the app and runs both test targets. No Swift packages.
+- Xcode project: `SwiftUISampleApp/SwiftUISampleApp.xcodeproj`. Its shared scheme `SwiftUISampleApp` builds the app and runs both test targets.
+- Don't add Swift packages or other third-party dependencies without asking.
 - Build from the repo root:
   ```sh
   xcodebuild -project SwiftUISampleApp/SwiftUISampleApp.xcodeproj -scheme SwiftUISampleApp -destination 'generic/platform=iOS Simulator' build
   ```
   A successful build prints `BUILD SUCCEEDED` with no Swift warnings. The `appintentsmetadataprocessor ... no AppIntents.framework dependency` warning is expected and harmless.
 - Language mode: **Swift 6** (`SWIFT_VERSION = 6.0`), so strict concurrency checking is on. Deployment target iOS 17.0, iPhone and iPad.
-- Editor SourceKit errors such as "No such module 'UIKit'" or "Cannot find 'Repo' in scope" come from the VS Code `buildServer.json` setup, not the real build. Trust `xcodebuild`.
 
 ## Tests
 
@@ -22,10 +22,10 @@ iOS app that searches GitHub repositories via the [Search repositories API](http
 - `SwiftUISampleAppUITests`: XCUITest end-to-end tests. They launch the app with `-UITestStubNetwork`, so every request is answered by `Network/UITestStubURLProtocol.swift` (compiled only in Debug). No network is needed. In this mode `NetworkManager.makeShared` uses a separate avatar cache, `tmp/UITestImageCache/`, which is emptied at every launch, so runs don't depend on earlier runs.
   - Search keywords with special responses: `error` (HTTP 500), `empty` (no results), `slow` (1.5s delay, shows the spinner), `shared-owner` (all rows share one avatar), `broken-avatar` (avatars return 404). Any other keyword returns 10 repos named `stub/<keyword>-<n>`.
   - They find avatars by accessibility identifier: `avatar.loaded` or `avatar.placeholder`, set in `RepoRow.swift`.
-- Run them (use a standard iPhone simulator; the test runner hung on the "iPhone Duo" simulator):
+- Run them (`scripts/pick-simulator.sh` picks an available iPhone simulator, the same way CI does):
   ```sh
   xcodebuild test -project SwiftUISampleApp/SwiftUISampleApp.xcodeproj -scheme SwiftUISampleApp \
-    -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:SwiftUISampleAppTests \
+    -destination "id=$(scripts/pick-simulator.sh)" -only-testing:SwiftUISampleAppTests \
     -resultBundlePath build/UnitTests.xcresult   # or SwiftUISampleAppUITests / build/UITests.xcresult
   ```
 - Coverage: the scheme collects coverage for the app target only. Each suite on its own must keep **at least 80%** line coverage of the `SwiftUISampleApp.app` target. Check it with `scripts/check-coverage.sh <bundle>.xcresult 80`, which prints a per-file report and exits non-zero below the threshold. When you add code, add tests to both suites as needed rather than lowering the threshold.
@@ -38,6 +38,13 @@ iOS app that searches GitHub repositories via the [Search repositories API](http
 - `ui-tests`: the UI tests and the 80% coverage gate.
 
 Each job uploads its `.xcresult` and coverage report as artifacts, and writes a coverage table to the job summary. `scripts/pick-simulator.sh` picks the simulator, because runner images ship different device names.
+
+## Git and pull requests
+
+- Branch from `develop` as `feature/<name>` or `fix/<name>`, and open PRs against `develop`. Don't commit directly to `develop` or `main`.
+- Commit subjects: imperative, sentence case, no trailing period, ≤72 chars (e.g. "Add stubbed UI tests and CI").
+- Before opening a PR: build with no Swift warnings, run both test suites, and run `scripts/check-coverage.sh` on each result bundle.
+- One logical change per PR.
 
 ## Adding files
 
@@ -62,7 +69,7 @@ UIKit shell hosting SwiftUI, with MVVM:
 - `Network/NetworkManager.swift` is the only place that talks to the network. Access it through `NetworkManager.shared`, a single shared instance.
   - `getData(queryParams:)` runs the repo search.
   - `makeShared(arguments:)` builds `shared`, and `makeDefaultSession(arguments:)` builds its `URLSession`. In Debug builds, the `-UITestStubNetwork` launch argument switches the session to `UITestStubURLProtocol`, which answers every request. It also switches the image cache to `tmp/UITestImageCache/`, which is emptied at launch. Release builds always use a plain default session and `tmp/ImageCache/`.
-  - `loadImageData(url:)` and `download(url:toFile:)` handle images. They cache files in `tmp/ImageCache/`, named by a SHA-256 hash of the full URL and moved into place in one step. A cached file is reused for 24 hours. After that it's re-downloaded, but the old copy is still shown if the download fails (e.g. offline). `pruneImageCache()` runs in the background at launch (`AppDelegate`) and deletes files older than 7 days.
+  - `loadImageData(url:)` and `download(url:toFile:)` handle images. They're cached on disk in `tmp/ImageCache/` and pruned at launch by `pruneImageCache()` (called from `AppDelegate`). Don't add a second image cache. See the code for naming, expiry and fallback details.
 
 ## Conventions
 

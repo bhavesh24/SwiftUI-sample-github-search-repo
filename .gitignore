@@ -13,3 +13,4 @@ build/
 # Local editor / tooling setup
 .vscode/
 buildServer.json
+CLAUDE.local.md
