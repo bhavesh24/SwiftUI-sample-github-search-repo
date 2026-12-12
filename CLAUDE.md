@@ -20,7 +20,7 @@ iOS app that searches GitHub repositories via the [Search repositories API](http
   - Each test uses unique URLs/keywords and its own cache directory, created with `NetworkManager(session:imageCacheDirectory:)`, so tests can run in parallel.
   - To call the synchronous `RepoViewModel.getRepos(keyword:)` from an async test, go through a non-async helper; otherwise the compiler picks the async overload.
 - `SwiftUISampleAppUITests`: XCUITest end-to-end tests. They launch the app with `-UITestStubNetwork`, so every request is answered by `Network/UITestStubURLProtocol.swift` (compiled only in Debug). No network is needed. In this mode `NetworkManager.makeShared` uses a separate avatar cache, `tmp/UITestImageCache/`, which is emptied at every launch, so runs don't depend on earlier runs.
-  - Search keywords with special responses: `error` (HTTP 500), `empty` (no results), `slow` (1.5s delay, shows the spinner), `shared-owner` (all rows share one avatar), `broken-avatar` (avatars return 404). Any other keyword returns 10 repos named `stub/<keyword>-<n>`.
+  - Search keywords with special responses: `error` (HTTP 500), `empty` (no results), `slow` (2s delay, shows the spinner), `shared-owner` (all rows share one avatar), `broken-avatar` (avatars return 404). Any other keyword returns 10 repos named `stub/<keyword>-<n>`.
   - They find avatars by accessibility identifier: `avatar.loaded` or `avatar.placeholder`, set in `RepoRow.swift`.
 - Run them (`scripts/pick-simulator.sh` picks an available iPhone simulator, the same way CI does):
   ```sh

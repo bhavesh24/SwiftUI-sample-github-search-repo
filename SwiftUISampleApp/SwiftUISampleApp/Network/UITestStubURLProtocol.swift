@@ -21,7 +21,7 @@ final class UITestStubURLProtocol: URLProtocol {
     static let avatarHost = "avatars.stub"
     static let brokenAvatarHost = "avatars-broken.stub"
     static let resultCount = 10
-    static let slowDelay: TimeInterval = 1.5
+    static let slowDelay: TimeInterval = 2
 
     /// Search keywords with special behavior. Any other keyword returns `resultCount`
     /// repos named `stub/<keyword>-<n>`, each with its own avatar.
