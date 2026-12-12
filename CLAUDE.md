@@ -41,7 +41,7 @@ Each job uploads its `.xcresult` and coverage report as artifacts, and writes a 
 
 ## Git and pull requests
 
-- Branch from `develop` as `feature/<name>` or `fix/<name>`, and open PRs against `develop`. Don't commit directly to `develop` or `main`.
+- Branch from `develop` as `feature/<name>` or `fix/<name>`, and open PRs against `develop`. A PreToolUse hook (`.claude/hooks/block-protected-branch.sh`) blocks commits and pushes on `develop`/`main`. On GitHub, the ruleset "Protect develop and main" also requires a PR with passing `Unit tests` and `UI tests` checks, and blocks force pushes and deletion.
 - Commit subjects: imperative, sentence case, no trailing period, ≤72 chars (e.g. "Add stubbed UI tests and CI").
 - Before opening a PR: build with no Swift warnings, run both test suites, and run `scripts/check-coverage.sh` on each result bundle.
 - One logical change per PR.
