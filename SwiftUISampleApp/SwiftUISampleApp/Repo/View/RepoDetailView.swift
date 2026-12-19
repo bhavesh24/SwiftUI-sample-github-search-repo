@@ -74,6 +74,9 @@ struct RepoDetailView: View {
 
     @ViewBuilder
     private var wideLayout: some View {
+        // `ArrangementView` exists only in the iOS 27.1+ SDK (SwiftUI 8.1+). The compile-time
+        // check lets older Xcodes, such as CI's, build the fallback; `#available` picks at runtime.
+        #if canImport(SwiftUI, _version: 8.1)
         if #available(iOS 27.1, *) {
             // Splits into two panes and keeps each on its own side of the iPhone Duo's fold.
             ArrangementView {
@@ -83,11 +86,18 @@ struct RepoDetailView: View {
             }
             .arrangementViewStyle(.split)
         } else {
-            RepoDetailColumns {
-                infoPane
-            } trailing: {
-                activityPane
-            }
+            columnsLayout
+        }
+        #else
+        columnsLayout
+        #endif
+    }
+
+    private var columnsLayout: some View {
+        RepoDetailColumns {
+            infoPane
+        } trailing: {
+            activityPane
         }
     }
 

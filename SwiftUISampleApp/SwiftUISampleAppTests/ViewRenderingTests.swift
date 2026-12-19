@@ -100,6 +100,7 @@ struct ViewRenderingTests {
         #expect(CommitWeeksTable.minimumTableWidth < 700)
     }
 
+    #if canImport(SwiftUI, _version: 8.1) // `ArrangementView` needs the iOS 27.1+ SDK.
     /// The weeks grid inside the iOS 27.1+ arrangement, where a `Table` used to hide its
     /// columns on iPhone Duo.
     @Test func rendersWeeksGridInsideArrangementView() {
@@ -117,6 +118,7 @@ struct ViewRenderingTests {
             #expect(view.bounds.width > 0, "\(size)")
         }
     }
+    #endif
 
     @Test func rendersActivityStatusViews() {
         for state in Self.detailStates {
