@@ -14,15 +14,19 @@ import os
         category: "AvatarViewModel"
     )
 
-    /// Pixel size requested from GitHub and used for the decoded thumbnail
+    /// Default pixel size requested from GitHub and used for the decoded thumbnail
     /// (32pt avatar at @3x).
     static let pixelSize = 96
+
+    /// Pixel size this view model requests and decodes.
+    let pixelSize: Int
 
     private let networkManager: NetworkManager
     private var loadedURLString: String?
 
-    init(networkManager: NetworkManager = .shared) {
+    init(networkManager: NetworkManager = .shared, pixelSize: Int = AvatarViewModel.pixelSize) {
         self.networkManager = networkManager
+        self.pixelSize = pixelSize
     }
 
     func loadImage(from urlString: String?) async {
@@ -33,13 +37,13 @@ import os
         image = nil
         loadedURLString = urlString
 
-        guard let urlString, let url = Self.sizedAvatarURL(from: urlString) else { return }
+        guard let urlString, let url = Self.sizedAvatarURL(from: urlString, pixelSize: pixelSize) else { return }
 
         do {
             // Cache read and download run off the main actor, and the
             // download is cancelled when this task is cancelled.
             let data = try await networkManager.loadImageData(url: url)
-            let side = CGFloat(Self.pixelSize)
+            let side = CGFloat(pixelSize)
             // `await` selects the async overload of byPreparingThumbnail(ofSize:)
             // (UIKit's prepareThumbnailOfSize:completionHandler:), which decodes on a
             // background thread. UIImage(data:) itself only wraps the bytes; it doesn't decode.
@@ -58,7 +62,7 @@ import os
     }
 
     /// Asks GitHub's avatar server for a small image via its `s` (size) query parameter.
-    static func sizedAvatarURL(from urlString: String) -> URL? {
+    static func sizedAvatarURL(from urlString: String, pixelSize: Int = AvatarViewModel.pixelSize) -> URL? {
         guard var components = URLComponents(string: urlString) else { return nil }
         var queryItems = (components.queryItems ?? []).filter { $0.name != "s" }
         queryItems.append(URLQueryItem(name: "s", value: String(pixelSize)))

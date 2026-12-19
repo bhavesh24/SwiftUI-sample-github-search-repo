@@ -31,6 +31,12 @@ final class UITestStubURLProtocol: URLProtocol {
         static let slow = "slow"
         static let sharedOwner = "shared-owner"
         static let brokenAvatar = "broken-avatar"
+        /// Commit activity for these repos is always still being computed (HTTP 202).
+        static let statsPending = "stats-pending"
+        /// Commit activity for these repos fails with HTTP 500.
+        static let statsError = "stats-error"
+        /// These repos had no commits in the last year: their commit activity is an empty list.
+        static let statsEmpty = "stats-empty"
     }
 
     struct Response: Sendable {
@@ -51,6 +57,10 @@ final class UITestStubURLProtocol: URLProtocol {
             break
         }
 
+        if let response = commitActivityResponse(for: url) {
+            return response
+        }
+
         guard url.absoluteString.hasPrefix(NetworkConstants.baseUrl) else {
             return Response(statusCode: 404, data: Data("Not Found".utf8))
         }
@@ -69,6 +79,25 @@ final class UITestStubURLProtocol: URLProtocol {
         }
     }
 
+    /// Answers `/repos/<owner>/<name>/stats/commit_activity`, or returns `nil` for other URLs.
+    /// Repos whose name contains a stats keyword get that keyword's response; the rest get
+    /// a year of sample weeks.
+    static func commitActivityResponse(for url: URL) -> Response? {
+        guard url.absoluteString.hasPrefix(NetworkConstants.apiBaseUrl + "/repos/"),
+              url.path.hasSuffix("/stats/commit_activity") else { return nil }
+        if url.path.contains(Keyword.statsPending) {
+            return Response(statusCode: 202, data: Data("{}".utf8))
+        }
+        if url.path.contains(Keyword.statsError) {
+            return Response(statusCode: 500, data: Data(#"{"message":"Stubbed server error"}"#.utf8))
+        }
+        if url.path.contains(Keyword.statsEmpty) {
+            return Response(statusCode: 200, data: Data("[]".utf8))
+        }
+        let weeks = (try? JSONEncoder().encode(CommitWeek.sampleYear)) ?? Data("[]".utf8)
+        return Response(statusCode: 200, data: weeks)
+    }
+
     static func repos(for keyword: String) -> [Repo] {
         (1 ... resultCount).map { number in
             let avatarURL = switch keyword {
@@ -76,11 +105,30 @@ final class UITestStubURLProtocol: URLProtocol {
             case Keyword.brokenAvatar: "https://\(brokenAvatarHost)/u/\(number)"
             default: "https://\(avatarHost)/u/\(number)"
             }
+            let name = "\(keyword)-\(number)"
             return Repo(
                 id: number,
-                name: "\(keyword)-\(number)",
-                full_name: "stub/\(keyword)-\(number)",
-                owner: owner(login: "stub-owner-\(number)", avatarURL: avatarURL)
+                name: name,
+                full_name: "stub/\(name)",
+                owner: owner(login: "stub-owner-\(number)", avatarURL: avatarURL),
+                html_url: "https://github.com/stub/\(name)",
+                description: "Stub repository number \(number)",
+                created_at: "2020-01-0\(number % 9 + 1)T12:00:00Z",
+                updated_at: "2025-12-01T12:00:00Z",
+                pushed_at: "2025-12-01T12:00:00Z",
+                ssh_url: "git@github.com:stub/\(name).git",
+                clone_url: "https://github.com/stub/\(name).git",
+                homepage: "https://example.com/\(name)",
+                size: 2048 * number,
+                stargazers_count: 1000 * number,
+                language: "Swift",
+                forks_count: 100 * number,
+                archived: number % 2 == 0,
+                open_issues_count: 10 * number,
+                license: license(name: "MIT License"),
+                topics: ["stub", keyword],
+                visibility: "public",
+                default_branch: "main"
             )
         }
     }
@@ -95,9 +143,18 @@ final class UITestStubURLProtocol: URLProtocol {
 
     /// `Owner` has no memberwise initializer, so build it the way the API does: from JSON.
     private static func owner(login: String, avatarURL: String) -> Owner? {
-        let json: [String: Any] = ["login": login, "avatar_url": avatarURL]
+        let json: [String: Any] = [
+            "login": login, "avatar_url": avatarURL, "type": "User", "html_url": "https://github.com/\(login)",
+        ]
         guard let data = try? JSONSerialization.data(withJSONObject: json) else { return nil }
         return try? JSONDecoder().decode(Owner.self, from: data)
+    }
+
+    /// `License` has no memberwise initializer either.
+    private static func license(name: String) -> License? {
+        let json: [String: Any] = ["key": "mit", "name": name, "spdx_id": "MIT"]
+        guard let data = try? JSONSerialization.data(withJSONObject: json) else { return nil }
+        return try? JSONDecoder().decode(License.self, from: data)
     }
 
     /// A solid-color square PNG, drawn with Core Graphics so it's safe off the main thread.

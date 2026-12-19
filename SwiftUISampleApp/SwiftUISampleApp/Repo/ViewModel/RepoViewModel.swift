@@ -12,11 +12,15 @@ import Foundation
     @Published var keyword: String = ""
     @Published var error: String = ""
     @Published var isLoading = false
-    
+    /// The repo shown in the detail column. Cleared when a new search no longer lists it.
+    @Published var selectedRepo: Repo?
+
     /// The search started by `getRepos(keyword:)`. Readable so tests can await it.
     private(set) var loadTask: Task<Void, Never>?
 
-    private let networkManager: NetworkManager
+    /// Also handed to the detail screen's view model, so tests and previews that inject a
+    /// stubbed manager here cover the whole screen.
+    let networkManager: NetworkManager
 
     init(networkManager: NetworkManager = .shared) {
         self.networkManager = networkManager
@@ -34,6 +38,7 @@ import Foundation
             repos = []
             error = ""
             isLoading = false
+            selectedRepo = nil
             return
         }
         
@@ -49,6 +54,9 @@ import Foundation
             guard !Task.isCancelled else { return }
             self.error = error.localizedDescription
             repos = []
+        }
+        if let selectedRepo, !repos.contains(selectedRepo) {
+            self.selectedRepo = nil
         }
         isLoading = false
     }
