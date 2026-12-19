@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-iOS app that searches GitHub repositories via the [Search repositories API](https://docs.github.com/en/rest/search/search#search-repositories) and lists the results with each owner's avatar.
+iOS app that searches GitHub repositories via the [Search repositories API](https://docs.github.com/en/rest/search/search#search-repositories), lists the results with each owner's avatar, and shows a detail screen per repo with a commit-activity heatmap from the [commit activity API](https://docs.github.com/en/rest/metrics/statistics#get-the-last-year-of-commit-activity). It adapts to iPad and iPhone Duo.
 
 ## Build
 
@@ -15,13 +15,14 @@ iOS app that searches GitHub repositories via the [Search repositories API](http
 
 ## Tests
 
-- `SwiftUISampleAppTests`: unit tests written with Swift Testing (`import Testing`, `@Test`, `#expect`). They cover `NetworkManager` (search and image cache), `RepoViewModel`, `AvatarViewModel`, the models, `UITestStubURLProtocol`, and smoke-render the views.
-  - The tests never touch the network: `StubURLProtocol` answers each URL with a canned response and counts requests.
+- `SwiftUISampleAppTests`: unit tests written with Swift Testing (`import Testing`, `@Test`, `#expect`). They cover `NetworkManager` (search, commit activity and image cache), `RepoViewModel`, `RepoDetailViewModel`, `AvatarViewModel`, the models and heatmap helpers, `UITestStubURLProtocol`, and smoke-render the views at compact and regular width.
+  - The tests never touch the network: `StubURLProtocol` answers each URL with a canned response (or a series of them, e.g. 202 then 200) and counts requests.
   - Each test uses unique URLs/keywords and its own cache directory, created with `NetworkManager(session:imageCacheDirectory:)`, so tests can run in parallel.
   - To call the synchronous `RepoViewModel.getRepos(keyword:)` from an async test, go through a non-async helper; otherwise the compiler picks the async overload.
 - `SwiftUISampleAppUITests`: XCUITest end-to-end tests. They launch the app with `-UITestStubNetwork`, so every request is answered by `Network/UITestStubURLProtocol.swift` (compiled only in Debug). No network is needed. In this mode `NetworkManager.makeShared` uses a separate avatar cache, `tmp/UITestImageCache/`, which is emptied at every launch, so runs don't depend on earlier runs.
-  - Search keywords with special responses: `error` (HTTP 500), `empty` (no results), `slow` (2s delay, shows the spinner), `shared-owner` (all rows share one avatar), `broken-avatar` (avatars return 404). Any other keyword returns 10 repos named `stub/<keyword>-<n>`.
-  - They find avatars by accessibility identifier: `avatar.loaded` or `avatar.placeholder`, set in `RepoRow.swift`.
+  - Search keywords with special responses: `error` (HTTP 500), `empty` (no results), `slow` (2s delay, shows the spinner), `shared-owner` (all rows share one avatar), `broken-avatar` (avatars return 404), `stats-pending` (the repos' commit activity always returns 202, so the detail screen ends at "Still calculating"), `stats-error` (commit activity returns 500), `stats-empty` (commit activity is an empty list, so the detail screen shows "No commits in the last year"). Any other keyword returns 10 repos named `stub/<keyword>-<n>`, each with a full set of detail fields and a year of sample commit activity.
+  - They find avatars by accessibility identifier: `avatar.loaded` or `avatar.placeholder`, set in `AvatarView.swift`. Detail screen elements use `detail.*` identifiers (see `Repo/View/ViewHierarchy.md`).
+  - They run on an iPhone, so code used only at regular width (iPad, open iPhone Duo) is covered by the unit tests' render tests, not by the UI suite.
 - Run them (`scripts/pick-simulator.sh` picks an available iPhone simulator, the same way CI does):
   ```sh
   xcodebuild test -project SwiftUISampleApp/SwiftUISampleApp.xcodeproj -scheme SwiftUISampleApp \
@@ -58,16 +59,18 @@ Use new unique 24-hex-digit IDs, then build to confirm.
 
 ## Architecture
 
-UIKit shell hosting SwiftUI, with MVVM:
+UIKit shell hosting SwiftUI, with MVVM. `Repo/View/ViewHierarchy.md` and `Repo/Model/DataModels.md` describe the views and models in detail.
 
 - `AppDelegate` / `SceneDelegate` / `Main.storyboard` launch `ViewController`, which embeds `RepoView` in a `UIHostingController`.
-- `Repo/View/RepoView.swift` is the search screen. It owns `RepoViewModel`.
-- `Repo/View/RepoRow.swift` is one result row. Its private `AvatarView` owns an `AvatarViewModel`.
-- `Repo/ViewModel/RepoViewModel.swift` holds the screen's state: keyword, results, loading flag and error message.
+- `Repo/View/RepoView.swift` is the search screen, a `NavigationSplitView` (results | detail; push navigation at compact width). It owns `RepoViewModel`.
+- `Repo/View/RepoRow.swift` is one result row. `Repo/View/AvatarView.swift` owns an `AvatarViewModel`.
+- `Repo/View/RepoDetailView.swift` is the detail screen. It owns `RepoDetailViewModel` and shows `RepoInfoSections`, `CommitHeatmapView` (Swift Charts) and `CommitWeeksTable`. At compact width it's one `List`. At regular width it's two panes: `ArrangementView(.split)` on iOS 27.1+ (fold-aware on iPhone Duo), `RepoDetailColumns` before that. Choose layouts by size class and measured width, never by device or idiom.
+- `Repo/ViewModel/RepoViewModel.swift` holds the search screen's state: keyword, results, loading flag, error message and the selected repo.
+- `Repo/ViewModel/RepoDetailViewModel.swift` holds one repo's commit activity, retrying while GitHub answers 202.
 - `Repo/ViewModel/AvatarViewModel.swift` holds one row's avatar image, which it loads, decodes and caches.
-- `Repo/Model/` contains `Codable` structs (`RepoContainer`, `Repo`, `Owner`, `License`). Property names match the API's JSON keys (snake_case, e.g. `full_name`, `avatar_url`), and every field is optional.
+- `Repo/Model/` contains `Codable` structs (`RepoContainer`, `Repo`, `Owner`, `License`, `CommitWeek`), display helpers (`Repo+Display.swift`, `CommitActivity`), and Debug-only sample data for previews and tests (`RepoSampleData.swift`). Property names match the API's JSON keys (snake_case, e.g. `full_name`, `avatar_url`), and every field is optional.
 - `Network/NetworkManager.swift` is the only place that talks to the network. Access it through `NetworkManager.shared`, a single shared instance.
-  - `getData(queryParams:)` runs the repo search.
+  - `getData(queryParams:)` runs the repo search. `getCommitActivity(fullName:)` loads a repo's weekly commits (202 → `.computing`).
   - `makeShared(arguments:)` builds `shared`, and `makeDefaultSession(arguments:)` builds its `URLSession`. In Debug builds, the `-UITestStubNetwork` launch argument switches the session to `UITestStubURLProtocol`, which answers every request. It also switches the image cache to `tmp/UITestImageCache/`, which is emptied at launch. Release builds always use a plain default session and `tmp/ImageCache/`.
   - `loadImageData(url:)` and `download(url:toFile:)` handle images. They're cached on disk in `tmp/ImageCache/` and pruned at launch by `pruneImageCache()` (called from `AppDelegate`). Don't add a second image cache. See the code for naming, expiry and fallback details.
 
@@ -78,4 +81,5 @@ UIKit shell hosting SwiftUI, with MVVM:
 - View models are `@MainActor final class ...: ObservableObject` with `@Published` properties. Views own them with `@StateObject`.
 - Use async/await rather than completion handlers. Start async work from views with `.task` / `.task(id:)` so it's cancelled automatically, and check `Task.isCancelled` before publishing results.
 - Types shared across actors must be `Sendable` (e.g. `NetworkManager` is a `final class ... : Sendable`). Don't silence concurrency diagnostics with `@unchecked Sendable` or `nonisolated(unsafe)` unless you can explain why it's safe.
+- Previews must not reach the network: use `NetworkManager.preview` (Debug only, answered by `UITestStubURLProtocol`) and the sample data. Device previews (iPhone Duo, iPad) use `PreviewProvider` with `.previewDevice`, because `#Preview` can't pick a device.
 - Keep slow work off the main actor: disk reads, network calls and image decoding. For example, decode images with `UIImage.byPreparingThumbnail(ofSize:)`.

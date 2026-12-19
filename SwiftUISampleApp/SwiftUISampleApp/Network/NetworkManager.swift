@@ -9,7 +9,8 @@ import Foundation
 import CryptoKit
 
 enum NetworkConstants {
-    static let baseUrl = "https://api.github.com/search/repositories"
+    static let apiBaseUrl = "https://api.github.com"
+    static let baseUrl = apiBaseUrl + "/search/repositories"
 }
 
 enum NetworkError: Error {
@@ -101,7 +102,36 @@ final class NetworkManager: Sendable {
             throw error
         }
     }
-    
+
+    // MARK: - Commit activity
+
+    /// The commit activity URL for a repo's `full_name` ("owner/repo").
+    static func commitActivityURL(fullName: String) -> URL? {
+        var components = URLComponents(string: NetworkConstants.apiBaseUrl)
+        components?.path = "/repos/\(fullName)/stats/commit_activity"
+        return components?.url
+    }
+
+    /// Fetches the last year of weekly commit counts for `fullName` ("owner/repo").
+    /// GitHub answers 202 while it's still computing the statistics, which returns
+    /// `.computing`, and 204 for a repo with no commits, which returns no weeks.
+    func getCommitActivity(fullName: String) async throws -> CommitActivityResult {
+        guard let session else { throw URLError(.unknown) }
+        guard let url = Self.commitActivityURL(fullName: fullName) else { throw NetworkError.invalidURL }
+
+        let (data, response) = try await session.data(for: URLRequest(url: url))
+        switch (response as? HTTPURLResponse)?.statusCode {
+        case 202:
+            return .computing
+        case 204:
+            return .ready([])
+        case .some(200 ..< 300):
+            return .ready(try JSONDecoder().decode([CommitWeek].self, from: data))
+        default:
+            throw NetworkError.invalidResponse(data, response)
+        }
+    }
+
     // MARK: - Image cache
 
     /// Cached images younger than this are used without re-downloading.

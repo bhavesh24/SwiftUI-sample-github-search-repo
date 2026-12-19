@@ -30,6 +30,18 @@
 		A7A11E0D2EC0000000000306 /* ModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A11E0D2EC0000000000305 /* ModelTests.swift */; };
 		A7A11E0D2EC0000000000308 /* UITestStubURLProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A11E0D2EC0000000000307 /* UITestStubURLProtocolTests.swift */; };
 		A7A11E0D2EC000000000030A /* ViewRenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A11E0D2EC0000000000309 /* ViewRenderingTests.swift */; };
+		B8B22F1E2EC0000000000002 /* CommitActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8B22F1E2EC0000000000001 /* CommitActivity.swift */; };
+		B8B22F1E2EC0000000000004 /* Repo+Display.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8B22F1E2EC0000000000003 /* Repo+Display.swift */; };
+		B8B22F1E2EC0000000000006 /* RepoSampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8B22F1E2EC0000000000005 /* RepoSampleData.swift */; };
+		B8B22F1E2EC0000000000008 /* RepoDetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8B22F1E2EC0000000000007 /* RepoDetailViewModel.swift */; };
+		B8B22F1E2EC000000000000A /* AvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8B22F1E2EC0000000000009 /* AvatarView.swift */; };
+		B8B22F1E2EC000000000000C /* RepoDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8B22F1E2EC000000000000B /* RepoDetailView.swift */; };
+		B8B22F1E2EC000000000000E /* RepoInfoSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8B22F1E2EC000000000000D /* RepoInfoSections.swift */; };
+		B8B22F1E2EC0000000000010 /* CommitHeatmapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8B22F1E2EC000000000000F /* CommitHeatmapView.swift */; };
+		B8B22F1E2EC0000000000012 /* CommitWeeksTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8B22F1E2EC0000000000011 /* CommitWeeksTable.swift */; };
+		B8B22F1E2EC0000000000014 /* CommitActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8B22F1E2EC0000000000013 /* CommitActivityTests.swift */; };
+		B8B22F1E2EC0000000000016 /* RepoDetailViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8B22F1E2EC0000000000015 /* RepoDetailViewModelTests.swift */; };
+		B8B22F1E2EC0000000000018 /* RepoDetailUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8B22F1E2EC0000000000017 /* RepoDetailUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -77,6 +89,18 @@
 		A7A11E0D2EC0000000000305 /* ModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelTests.swift; sourceTree = "<group>"; };
 		A7A11E0D2EC0000000000307 /* UITestStubURLProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestStubURLProtocolTests.swift; sourceTree = "<group>"; };
 		A7A11E0D2EC0000000000309 /* ViewRenderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewRenderingTests.swift; sourceTree = "<group>"; };
+		B8B22F1E2EC0000000000001 /* CommitActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommitActivity.swift"; sourceTree = "<group>"; };
+		B8B22F1E2EC0000000000003 /* Repo+Display.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Repo+Display.swift"; sourceTree = "<group>"; };
+		B8B22F1E2EC0000000000005 /* RepoSampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RepoSampleData.swift"; sourceTree = "<group>"; };
+		B8B22F1E2EC0000000000007 /* RepoDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RepoDetailViewModel.swift"; sourceTree = "<group>"; };
+		B8B22F1E2EC0000000000009 /* AvatarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AvatarView.swift"; sourceTree = "<group>"; };
+		B8B22F1E2EC000000000000B /* RepoDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RepoDetailView.swift"; sourceTree = "<group>"; };
+		B8B22F1E2EC000000000000D /* RepoInfoSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RepoInfoSections.swift"; sourceTree = "<group>"; };
+		B8B22F1E2EC000000000000F /* CommitHeatmapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommitHeatmapView.swift"; sourceTree = "<group>"; };
+		B8B22F1E2EC0000000000011 /* CommitWeeksTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommitWeeksTable.swift"; sourceTree = "<group>"; };
+		B8B22F1E2EC0000000000013 /* CommitActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommitActivityTests.swift"; sourceTree = "<group>"; };
+		B8B22F1E2EC0000000000015 /* RepoDetailViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RepoDetailViewModelTests.swift"; sourceTree = "<group>"; };
+		B8B22F1E2EC0000000000017 /* RepoDetailUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RepoDetailUITests.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -162,6 +186,9 @@
 		187D3B922B6E4B210036DDE8 /* Model */ = {
 			isa = PBXGroup;
 			children = (
+				B8B22F1E2EC0000000000005 /* RepoSampleData.swift */,
+				B8B22F1E2EC0000000000003 /* Repo+Display.swift */,
+				B8B22F1E2EC0000000000001 /* CommitActivity.swift */,
 				18457FF82B08BF2800E53E06 /* Repo.swift */,
 				18457FF62B08BF2700E53E06 /* License.swift */,
 				18457FF72B08BF2700E53E06 /* Owner.swift */,
@@ -172,6 +199,11 @@
 		187D3B932B6E4BD00036DDE8 /* View */ = {
 			isa = PBXGroup;
 			children = (
+				B8B22F1E2EC0000000000011 /* CommitWeeksTable.swift */,
+				B8B22F1E2EC000000000000F /* CommitHeatmapView.swift */,
+				B8B22F1E2EC000000000000D /* RepoInfoSections.swift */,
+				B8B22F1E2EC000000000000B /* RepoDetailView.swift */,
+				B8B22F1E2EC0000000000009 /* AvatarView.swift */,
 				18457FEE2B087CED00E53E06 /* RepoView.swift */,
 				18457FFC2B08C77100E53E06 /* RepoRow.swift */,
 			);
@@ -181,6 +213,7 @@
 		187D3B942B6E4BE20036DDE8 /* ViewModel */ = {
 			isa = PBXGroup;
 			children = (
+				B8B22F1E2EC0000000000007 /* RepoDetailViewModel.swift */,
 				18457FF42B08AD2400E53E06 /* RepoViewModel.swift */,
 				A7A11E0D2EC0000000000001 /* AvatarViewModel.swift */,
 			);
@@ -190,6 +223,8 @@
 		A7A11E0D2EC0000000000103 /* SwiftUISampleAppTests */ = {
 			isa = PBXGroup;
 			children = (
+				B8B22F1E2EC0000000000015 /* RepoDetailViewModelTests.swift */,
+				B8B22F1E2EC0000000000013 /* CommitActivityTests.swift */,
 				A7A11E0D2EC0000000000104 /* NetworkManagerTests.swift */,
 				A7A11E0D2EC0000000000106 /* AvatarViewModelTests.swift */,
 				A7A11E0D2EC0000000000108 /* StubURLProtocol.swift */,
@@ -204,6 +239,7 @@
 		A7A11E0D2EC0000000000203 /* SwiftUISampleAppUITests */ = {
 			isa = PBXGroup;
 			children = (
+				B8B22F1E2EC0000000000017 /* RepoDetailUITests.swift */,
 				A7A11E0D2EC0000000000204 /* RepoSearchUITests.swift */,
 			);
 			path = SwiftUISampleAppUITests;
@@ -340,6 +376,15 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B8B22F1E2EC0000000000012 /* CommitWeeksTable.swift in Sources */,
+				B8B22F1E2EC0000000000010 /* CommitHeatmapView.swift in Sources */,
+				B8B22F1E2EC000000000000E /* RepoInfoSections.swift in Sources */,
+				B8B22F1E2EC000000000000C /* RepoDetailView.swift in Sources */,
+				B8B22F1E2EC000000000000A /* AvatarView.swift in Sources */,
+				B8B22F1E2EC0000000000008 /* RepoDetailViewModel.swift in Sources */,
+				B8B22F1E2EC0000000000006 /* RepoSampleData.swift in Sources */,
+				B8B22F1E2EC0000000000004 /* Repo+Display.swift in Sources */,
+				B8B22F1E2EC0000000000002 /* CommitActivity.swift in Sources */,
 				18457FFD2B08C77100E53E06 /* RepoRow.swift in Sources */,
 				18457FF92B08BF2800E53E06 /* License.swift in Sources */,
 				18457FFA2B08BF2800E53E06 /* Owner.swift in Sources */,
@@ -359,6 +404,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B8B22F1E2EC0000000000016 /* RepoDetailViewModelTests.swift in Sources */,
+				B8B22F1E2EC0000000000014 /* CommitActivityTests.swift in Sources */,
 				A7A11E0D2EC0000000000105 /* NetworkManagerTests.swift in Sources */,
 				A7A11E0D2EC0000000000107 /* AvatarViewModelTests.swift in Sources */,
 				A7A11E0D2EC0000000000109 /* StubURLProtocol.swift in Sources */,
@@ -373,6 +420,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B8B22F1E2EC0000000000018 /* RepoDetailUITests.swift in Sources */,
 				A7A11E0D2EC0000000000205 /* RepoSearchUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

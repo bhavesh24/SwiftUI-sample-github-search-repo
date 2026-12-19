@@ -79,7 +79,45 @@ struct UITestStubURLProtocolTests {
         }
     }
 
+    @Test func searchResultsCarryDetailFields() async throws {
+        let (container, _) = try await search("detail")
+
+        let repo = try #require(container?.items?.first)
+        #expect(repo.html_url == "https://github.com/stub/detail-1")
+        #expect(repo.stargazers_count == 1000)
+        #expect(repo.forks_count == 100)
+        #expect(repo.language == "Swift")
+        #expect(repo.license?.name == "MIT License")
+        #expect(repo.createdDate != nil)
+        #expect(repo.topics == ["stub", "detail"])
+    }
+
+    // MARK: - Commit activity
+
+    @Test func commitActivityReturnsAYearOfWeeks() async throws {
+        let (data, response) = try await session.data(from: try activityURL("stub/swift-1"))
+
+        #expect((response as? HTTPURLResponse)?.statusCode == 200)
+        #expect(try JSONDecoder().decode([CommitWeek].self, from: data) == CommitWeek.sampleYear)
+    }
+
+    @Test func statsKeywordsControlCommitActivity() throws {
+        let pending = UITestStubURLProtocol.response(for: try activityURL("stub/\(UITestStubURLProtocol.Keyword.statsPending)-1"))
+        let failing = UITestStubURLProtocol.response(for: try activityURL("stub/\(UITestStubURLProtocol.Keyword.statsError)-2"))
+        let empty = UITestStubURLProtocol.response(for: try activityURL("stub/\(UITestStubURLProtocol.Keyword.statsEmpty)-3"))
+
+        #expect(pending.statusCode == 202)
+        #expect(failing.statusCode == 500)
+        #expect(empty.statusCode == 200)
+        #expect(try JSONDecoder().decode([CommitWeek].self, from: empty.data).isEmpty)
+        #expect(UITestStubURLProtocol.commitActivityResponse(for: searchURL("swift")) == nil)
+    }
+
     // MARK: - Helpers
+
+    private func activityURL(_ fullName: String) throws -> URL {
+        try #require(NetworkManager.commitActivityURL(fullName: fullName))
+    }
 
     private func searchURL(_ keyword: String) -> URL {
         var components = URLComponents(string: NetworkConstants.baseUrl)!
