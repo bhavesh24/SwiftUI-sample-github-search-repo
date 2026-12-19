@@ -33,6 +33,20 @@ final class AvatarViewModelTests {
         #expect(items.contains(URLQueryItem(name: "v", value: "4")))
     }
 
+    @Test func customPixelSizeIsRequested() async throws {
+        let urlString = uniqueAvatarURLString()
+        let sizedURL = try #require(AvatarViewModel.sizedAvatarURL(from: urlString, pixelSize: 192))
+        StubURLProtocol.stub(sizedURL, with: .success(data: pngData()))
+        let viewModel = AvatarViewModel(networkManager: manager, pixelSize: 192)
+
+        await viewModel.loadImage(from: urlString)
+
+        #expect(viewModel.pixelSize == 192)
+        #expect(viewModel.image != nil)
+        #expect(StubURLProtocol.requestCount(for: sizedURL) == 1)
+        #expect(URLComponents(url: sizedURL, resolvingAgainstBaseURL: false)?.queryItems?.last?.value == "192")
+    }
+
     // MARK: - Loading
 
     @Test func loadsImageFromURL() async throws {

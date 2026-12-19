@@ -187,6 +187,44 @@ final class NetworkManagerTests {
         }
     }
 
+    // MARK: - Commit activity
+
+    @Test func commitActivityURLKeepsOwnerAndName() throws {
+        let url = try #require(NetworkManager.commitActivityURL(fullName: "apple/swift"))
+        #expect(url.absoluteString == "https://api.github.com/repos/apple/swift/stats/commit_activity")
+    }
+
+    @Test func getCommitActivityMapsStatusCodes() async throws {
+        let weeks = [CommitWeek(week: 1_766_275_200, total: 2, days: [0, 2, 0, 0, 0, 0, 0])]
+        let cases: [(StubURLProtocol.Stub, CommitActivityResult)] = [
+            (.success(data: try JSONEncoder().encode(weeks)), .ready(weeks)),
+            (.success(statusCode: 202, data: Data("{}".utf8)), .computing),
+            (.success(statusCode: 204, data: Data()), .ready([])),
+        ]
+        for (stub, expected) in cases {
+            let fullName = "test/\(UUID().uuidString)"
+            StubURLProtocol.stub(try #require(NetworkManager.commitActivityURL(fullName: fullName)), with: stub)
+
+            #expect(try await manager.getCommitActivity(fullName: fullName) == expected)
+        }
+    }
+
+    @Test func getCommitActivityThrowsForErrorStatus() async throws {
+        let fullName = "test/\(UUID().uuidString)"
+        StubURLProtocol.stub(
+            try #require(NetworkManager.commitActivityURL(fullName: fullName)),
+            with: .success(statusCode: 403, data: Data("rate limited".utf8))
+        )
+
+        do {
+            _ = try await manager.getCommitActivity(fullName: fullName)
+            Issue.record("expected an error")
+        } catch let NetworkError.invalidResponse(data, response) {
+            #expect(data == Data("rate limited".utf8))
+            #expect((response as? HTTPURLResponse)?.statusCode == 403)
+        }
+    }
+
     @Test func networkErrorDescriptions() {
         #expect(NetworkError.invalidURL.description == "Invalid URL")
         #expect(NetworkError.invalidResponse(nil, nil).description == "We're facing some issues!")

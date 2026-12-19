@@ -130,6 +130,38 @@ final class RepoViewModelTests {
         #expect(!viewModel.isLoading)
     }
 
+    // MARK: - Selection
+
+    @Test func selectionSurvivesASearchThatStillListsIt() async throws {
+        let viewModel = RepoViewModel(networkManager: manager)
+        await viewModel.getRepos(keyword: try stubSearch(.success(data: Self.resultsJSON(names: ["a/one", "b/two"]))))
+        viewModel.selectedRepo = viewModel.repos.last
+
+        await viewModel.getRepos(keyword: try stubSearch(.success(data: Self.resultsJSON(names: ["x/one", "y/two"]))))
+
+        #expect(viewModel.selectedRepo?.id == 2, "repos are identified by id")
+    }
+
+    @Test func selectionClearsWhenResultsNoLongerListIt() async throws {
+        let viewModel = RepoViewModel(networkManager: manager)
+        viewModel.selectedRepo = Repo(id: 99, full_name: "gone/repo")
+
+        await viewModel.getRepos(keyword: try stubSearch(.success(data: Self.resultsJSON(names: ["a/one"]))))
+
+        #expect(viewModel.selectedRepo == nil)
+    }
+
+    @Test func selectionClearsOnErrorAndEmptyKeyword() async throws {
+        let viewModel = RepoViewModel(networkManager: manager)
+        viewModel.selectedRepo = Repo(id: 1, full_name: "a/one")
+        await viewModel.getRepos(keyword: try stubSearch(.failure(.notConnectedToInternet)))
+        #expect(viewModel.selectedRepo == nil)
+
+        viewModel.selectedRepo = Repo(id: 1, full_name: "a/one")
+        await viewModel.getRepos(keyword: "")
+        #expect(viewModel.selectedRepo == nil)
+    }
+
     // MARK: - Helpers
 
     /// Calls the synchronous `getRepos(keyword:)` that the view uses. From async code the
